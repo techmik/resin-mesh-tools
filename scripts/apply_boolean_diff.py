@@ -78,9 +78,14 @@ def main():
     print(f"After boolean hollow: bbox size = {final_size}")
     exploded = any(final_size[i] > orig_size[i] * 1.2 for i in range(3))
     if exploded:
+        # Divert instead of overwriting out_path -- see hollow_shell.py's
+        # identical guard. Fixed 2026-09-03.
+        failed_path = args.out_path + ".FAILED.stl"
         print("ERROR: exterior bbox changed significantly -- something went wrong, do not trust this output.")
-    else:
-        print("Exterior bbox unchanged -- looks correct.")
+        export_mesh(original, failed_path)
+        print(f"Wrote the bad result to {failed_path} for inspection; {args.out_path} was NOT touched.")
+        return 1
+    print("Exterior bbox unchanged -- looks correct.")
 
     bm = bmesh.new()
     bm.from_mesh(original.data)
@@ -94,4 +99,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main() or 0)

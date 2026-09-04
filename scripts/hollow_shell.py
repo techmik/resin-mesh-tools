@@ -152,9 +152,19 @@ def main():
     print(f"After boolean hollow: bbox size = {final_size}")
     exploded = any(final_size[i] > orig_size[i] * 1.2 for i in range(3))
     if exploded:
+        # Divert instead of overwriting out_path. This used to print the warning
+        # and then export anyway -- so a re-run with a tweaked --voxel-size that
+        # blew up would destroy a good previous result, with one line of stdout
+        # among twenty as the only signal. Note this script ALREADY diverts for
+        # the wrong-offset-direction case above (it re-exports the untouched
+        # original); the two failure modes now behave consistently. Fixed
+        # 2026-09-03.
+        failed_path = args.out_path + ".FAILED.stl"
         print("ERROR: exterior bbox changed significantly -- something went wrong, do not trust this output.")
-    else:
-        print("Exterior bbox unchanged -- looks correct.")
+        export_mesh(obj, failed_path)
+        print(f"Wrote the bad result to {failed_path} for inspection; {args.out_path} was NOT touched.")
+        return 1
+    print("Exterior bbox unchanged -- looks correct.")
 
     bm = bmesh.new()
     bm.from_mesh(obj.data)
@@ -168,4 +178,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # `or 0` because most paths return None -- only the exploded-boolean path
+    # returns 1, and that must reach the caller as a real non-zero exit.
+    sys.exit(main() or 0)

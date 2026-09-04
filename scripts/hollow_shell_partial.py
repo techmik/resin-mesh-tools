@@ -197,7 +197,15 @@ def main():
     # botched clip eating into the exterior) -- both are real failure modes
     # seen while building this script, not just a hypothetical.
     changed = any(abs(final_size[i] - orig_size[i]) > orig_size[i] * 0.02 for i in range(3))
-    print("ERROR: bbox changed significantly -- don't trust this output." if changed else "Exterior bbox unchanged -- looks correct.")
+    if changed:
+        # Divert instead of overwriting out_path -- see hollow_shell.py's
+        # identical guard. Fixed 2026-09-03.
+        failed_path = args.out_path + ".FAILED.stl"
+        print("ERROR: bbox changed significantly -- don't trust this output.")
+        export_mesh(obj, failed_path)
+        print(f"Wrote the bad result to {failed_path} for inspection; {args.out_path} was NOT touched.")
+        return 1
+    print("Exterior bbox unchanged -- looks correct.")
 
     bm = bmesh.new()
     bm.from_mesh(obj.data)
@@ -211,4 +219,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main() or 0)

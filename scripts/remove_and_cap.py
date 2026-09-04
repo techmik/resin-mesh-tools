@@ -93,7 +93,12 @@ def main():
         return (region_min.x <= p.x <= region_max.x and region_min.y <= p.y <= region_max.y and region_min.z <= p.z <= region_max.z)
 
     boundary_edges = [e for e in bm.edges if len(e.link_faces) < 2 and all(in_region(v) for v in e.verts)]
-    other_open = [e for e in bm.edges if len(e.link_faces) < 2 and e not in boundary_edges]
+    # Set membership, not `e not in boundary_edges` -- that was a linear scan of a
+    # list run once per edge, i.e. O(edges x boundary_edges). On a 400k-edge
+    # AI-generated mesh with thousands of boundary edges (exactly what this script
+    # exists for) it read as a hang.
+    boundary_set = set(boundary_edges)
+    other_open = [e for e in bm.edges if len(e.link_faces) < 2 and e not in boundary_set]
     print(f"Boundary edges from this cut: {len(boundary_edges)}  (other open edges elsewhere, left untouched: {len(other_open)})")
 
     if not boundary_edges:
