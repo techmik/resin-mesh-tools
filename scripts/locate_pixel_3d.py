@@ -13,13 +13,13 @@ cross-view sanity check -- but a single view's hit point is already a real
 3D surface coordinate on its own, unlike the old two-view-triangulation
 method this replaces.
 
-Deliberately locate-only. The pixel-triangulation saga on Vlad's sword hilt
-(2026-08-16/17) found that even with the exact correct region, automated
-crease-angle-based deletion still cut too little or into legitimate
-geometry three times running -- the person doing the actual vertex/face
-selection and deletion in Blender, guided by this script's coordinates,
-beat continued automated guessing. This script stops at "here's where it
-is" on purpose; it does not select, delete, or modify anything.
+Deliberately locate-only. Real defect-removal experience found that even
+with the exact correct region, automated crease-angle-based deletion still
+cut too little or into legitimate geometry several times running -- the
+person doing the actual vertex/face selection and deletion in Blender,
+guided by this script's coordinates, beat continued automated guessing.
+This script stops at "here's where it is" on purpose; it does not select,
+delete, or modify anything.
 
 Usage:
     "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" --background --factory-startup \

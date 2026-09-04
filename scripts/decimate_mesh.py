@@ -45,9 +45,9 @@ def triangulate(obj):
 
 def fill_holes(obj):
     """Both decimate passes can tear small open edges at tight wrinkle/crease
-    geometry (confirmed 2026-08-25 on vlad-master-1-meshy: 5 pre-existing open-edge
+    geometry (confirmed on a real AI-generated figure: ~5 pre-existing open-edge
     clusters going into decimation, 13-28 coming out, matching visible 'rip' spots
-    Mike found on the legs in Satellite). Diagnosed as NOT real polygon holes --
+    on the legs in the slicer). Diagnosed as NOT real polygon holes --
     every affected vertex had boundary-edge degree 1 (a dangling edge end, not a
     closed loop), so bmesh.ops.holes_fill and bpy.ops.mesh.fill both silently do
     nothing (0 faces created either way, confirmed by testing). They're actually
